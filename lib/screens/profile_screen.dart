@@ -5,6 +5,7 @@ import '../data/auth_store.dart';
 import '../data/item_store.dart';
 import '../models/item.dart';
 import '../services/api_service.dart';
+import '../utils/breakpoints.dart';
 import '../utils/format.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/item_card.dart';
@@ -42,6 +43,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     final theme = Theme.of(context);
+    final size = Breakpoints.of(context);
+    final wide = !size.isCompact;
 
     return Scaffold(
       appBar: AppBar(
@@ -70,104 +73,121 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () async => _reload(),
-        child: FutureBuilder<List<LostItem>>(
-          future: _mine,
-          builder: (context, snap) {
-            final items = snap.data ?? const <LostItem>[];
-            final active = items.where((i) => !i.resolved).length;
-            final resolved = items.length - active;
+      body: LayoutBuilder(builder: (context, box) {
+        // Агуулгыг 900px-ээс өргөнгүй байлгаж голлуулна
+        final hPad = ((box.maxWidth - 900) / 2)
+            .clamp(size.gutter, double.infinity)
+            .toDouble();
+        return RefreshIndicator(
+          onRefresh: () async => _reload(),
+          child: FutureBuilder<List<LostItem>>(
+            future: _mine,
+            builder: (context, snap) {
+              final items = snap.data ?? const <LostItem>[];
+              final active = items.where((i) => !i.resolved).length;
+              final resolved = items.length - active;
 
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 30,
-                          backgroundColor: theme.colorScheme.primary,
-                          child: Text(user.initials,
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w800)),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(user.name,
-                                  style: theme.textTheme.titleLarge
-                                      ?.copyWith(fontWeight: FontWeight.w800)),
-                              Text(user.phone,
-                                  style: TextStyle(
-                                      color: theme.colorScheme.outline)),
-                              Text('Бүртгүүлсэн: ${formatDate(user.createdAt)}',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme.colorScheme.outline)),
-                            ],
+              return ListView(
+                padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 24),
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 30,
+                            backgroundColor: theme.colorScheme.primary,
+                            child: Text(user.initials,
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800)),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(user.name,
+                                    style: theme.textTheme.titleLarge?.copyWith(
+                                        fontWeight: FontWeight.w800)),
+                                Text(user.phone,
+                                    style: TextStyle(
+                                        color: theme.colorScheme.outline)),
+                                Text(
+                                    'Бүртгүүлсэн: ${formatDate(user.createdAt)}',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                        color: theme.colorScheme.outline)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    _Stat(label: 'Нийт зар', value: items.length),
-                    const SizedBox(width: 10),
-                    _Stat(label: 'Идэвхтэй', value: active),
-                    const SizedBox(width: 10),
-                    _Stat(label: 'Шийдэгдсэн', value: resolved),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Text('Миний зарууд',
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 10),
-                if (snap.connectionState == ConnectionState.waiting)
-                  const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (snap.hasError)
-                  EmptyState(
-                    icon: Icons.cloud_off_rounded,
-                    title: 'Ачаалж чадсангүй',
-                    message: '${snap.error}',
-                  )
-                else if (items.isEmpty)
-                  const EmptyState(
-                    icon: Icons.post_add_rounded,
-                    title: 'Зар алга',
-                    message: 'Доорх "Зар нэмэх" товчоор анхны зараа нийтлээрэй.',
-                  )
-                else
-                  for (final item in items)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: ItemListTile(
-                        item: item,
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      _Stat(label: 'Нийт зар', value: items.length),
+                      const SizedBox(width: 10),
+                      _Stat(label: 'Идэвхтэй', value: active),
+                      const SizedBox(width: 10),
+                      _Stat(label: 'Шийдэгдсэн', value: resolved),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Text('Миний зарууд',
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 10),
+                  if (snap.connectionState == ConnectionState.waiting)
+                    const Padding(
+                      padding: EdgeInsets.all(32),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (snap.hasError)
+                    EmptyState(
+                      icon: Icons.cloud_off_rounded,
+                      title: 'Ачаалж чадсангүй',
+                      message: '${snap.error}',
+                    )
+                  else if (items.isEmpty)
+                    const EmptyState(
+                      icon: Icons.post_add_rounded,
+                      title: 'Зар алга',
+                      message:
+                          'Доорх "Зар нэмэх" товчоор анхны зараа нийтлээрэй.',
+                    )
+                  else
+                    // Өргөн дэлгэц дээр 2 баганатай grid
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: wide ? 2 : 1,
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 12,
+                        mainAxisExtent:
+                            92 * MediaQuery.textScalerOf(context).scale(1),
+                      ),
+                      itemCount: items.length,
+                      itemBuilder: (context, i) => ItemListTile(
+                        item: items[i],
                         onTap: () async {
                           await Navigator.of(context).push(MaterialPageRoute(
-                            builder: (_) => DetailScreen(itemId: item.id),
+                            builder: (_) => DetailScreen(itemId: items[i].id),
                           ));
                           if (mounted) _reload();
                         },
                       ),
                     ),
-              ],
-            );
-          },
-        ),
-      ),
+                ],
+              );
+            },
+          ),
+        );
+      }),
     );
   }
 }

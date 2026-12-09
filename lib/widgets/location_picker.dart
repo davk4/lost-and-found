@@ -103,10 +103,11 @@ class _LocationSheetState extends State<_LocationSheet> {
                 else
                   for (final a in campusLocations[building]!)
                     ListTile(
-                      leading: Icon(Icons.stairs_rounded, color: scheme.outline),
+                      leading:
+                          Icon(Icons.stairs_rounded, color: scheme.outline),
                       title: Text(a),
-                      onTap: () =>
-                          Navigator.pop(context, LocationSelection(building, a)),
+                      onTap: () => Navigator.pop(
+                          context, LocationSelection(building, a)),
                     ),
               ],
             ),

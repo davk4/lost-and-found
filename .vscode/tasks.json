@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Backend (dotnet run)",
+      "type": "shell",
+      "command": "dotnet run",
+      "options": { "cwd": "${workspaceFolder}/backend/LostAndFound.Api" },
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

@@ -52,6 +52,7 @@ class LostItem {
   final String description;
   final ItemCategory category;
   final ItemStatus status;
+
   /// ШУТИС-ийн байр
   final String building;
 

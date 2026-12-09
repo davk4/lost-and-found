@@ -77,7 +77,8 @@ class _Pill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: small ? 12 : 16, color: solid ? Colors.white : color),
+          Icon(icon,
+              size: small ? 12 : 16, color: solid ? Colors.white : color),
           const SizedBox(width: 4),
           Text(
             label,
