@@ -6,188 +6,94 @@ import '../services/api_service.dart';
 import '../utils/format.dart';
 import 'status_badge.dart';
 
-/// Grid картын мэдээллийн хэсгийн өндөр (зургийн доор)
-const double kGridCardInfoHeight = 132;
-
-/// Зарын сайт маягийн grid карт: дээр нь зураг, доор нь мэдээлэл.
-/// Desktop/web дээр хулганаар очиход бага зэрэг дээшилж сүүдэртэй болно.
-class ItemGridCard extends StatefulWidget {
+/// Зарын сайт маягийн grid карт: дээр нь зураг, доор нь мэдээлэл
+class ItemGridCard extends StatelessWidget {
   const ItemGridCard({super.key, required this.item, required this.onTap});
 
   final LostItem item;
   final VoidCallback onTap;
 
   @override
-  State<ItemGridCard> createState() => _ItemGridCardState();
-}
-
-class _ItemGridCardState extends State<ItemGridCard> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
-    final item = widget.item;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        curve: Curves.easeOut,
-        transform: Matrix4.translationValues(0, _hover ? -4 : 0, 0),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: _hover ? 0.16 : 0.04),
-              blurRadius: _hover ? 20 : 8,
-              offset: Offset(0, _hover ? 10 : 2),
-            ),
-          ],
-        ),
-        child: Card(
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: widget.onTap,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Hero(
-                        tag: 'item-image-${item.id}',
-                        child: ItemThumbnail(item: item, radius: 0),
-                      ),
-                      if (item.resolved)
-                        Container(
-                          color: Colors.black.withValues(alpha: 0.45),
-                          alignment: Alignment.center,
-                          child: const ResolvedBadge(),
-                        ),
-                      Positioned(
-                        top: 8,
-                        left: 8,
-                        child: StatusBadge(
-                            status: item.status, small: true, solid: true),
-                      ),
-                      if (item.imageIds.length > 1)
-                        Positioned(
-                          right: 8,
-                          bottom: 8,
-                          child: _ImageCount(count: item.imageIds.length),
-                        ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  height: kGridCardInfoHeight,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            height: 1.25,
-                          ),
-                        ),
-                        const Spacer(),
-                        if (item.reward != null)
-                          Text(
-                            'Шагнал ${formatMoney(item.reward!)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: scheme.primary,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          )
-                        else
-                          Text(
-                            item.category.label,
-                            maxLines: 1,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: item.category.color,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        const SizedBox(height: 6),
-                        _MetaRow(icon: Icons.place_outlined, text: item.place),
-                        const SizedBox(height: 2),
-                        _MetaRow(
-                          icon: Icons.schedule_rounded,
-                          text: timeAgo(item.createdAt),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Ачаалж байх үеийн "skeleton" карт (анивчдаг)
-class ItemCardSkeleton extends StatefulWidget {
-  const ItemCardSkeleton({super.key});
-
-  @override
-  State<ItemCardSkeleton> createState() => _ItemCardSkeletonState();
-}
-
-class _ItemCardSkeletonState extends State<ItemCardSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final base = Theme.of(context).colorScheme.onSurface;
-    return FadeTransition(
-      opacity: Tween(begin: 0.45, end: 1.0).animate(_ctrl),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: ColoredBox(color: base.withValues(alpha: 0.08))),
-            SizedBox(
-              height: kGridCardInfoHeight,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _bar(base, double.infinity),
-                    const SizedBox(height: 8),
-                    _bar(base, 120),
-                    const Spacer(),
-                    _bar(base, 90),
-                    const SizedBox(height: 8),
-                    _bar(base, 140),
-                  ],
-                ),
+            AspectRatio(
+              aspectRatio: 1,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Hero(
+                    tag: 'item-image-${item.id}',
+                    child: ItemThumbnail(item: item, radius: 0),
+                  ),
+                  if (item.resolved)
+                    Container(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      alignment: Alignment.center,
+                      child: const ResolvedBadge(),
+                    ),
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: StatusBadge(
+                        status: item.status, small: true, solid: true),
+                  ),
+                  if (item.imageIds.length > 1)
+                    Positioned(
+                      right: 8,
+                      bottom: 8,
+                      child: _ImageCount(count: item.imageIds.length),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      height: 1.25,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  if (item.reward != null)
+                    Text(
+                      'Шагнал ${formatMoney(item.reward!)}',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    )
+                  else
+                    Text(
+                      item.category.label,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: item.category.color,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  const SizedBox(height: 6),
+                  _MetaRow(icon: Icons.place_outlined, text: item.place),
+                  const SizedBox(height: 2),
+                  _MetaRow(
+                    icon: Icons.schedule_rounded,
+                    text: timeAgo(item.createdAt),
+                  ),
+                ],
               ),
             ),
           ],
@@ -195,15 +101,6 @@ class _ItemCardSkeletonState extends State<ItemCardSkeleton>
       ),
     );
   }
-
-  Widget _bar(Color c, double w) => Container(
-        width: w,
-        height: 12,
-        decoration: BoxDecoration(
-          color: c.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(6),
-        ),
-      );
 }
 
 /// Жагсаалт хэлбэрийн карт (Профайл → Миний зарууд)
@@ -321,13 +218,9 @@ class ItemThumbnail extends StatelessWidget {
     this.size,
     this.radius = 16,
     this.iconSize = 44,
-    this.fit = BoxFit.cover,
   });
 
   final LostItem item;
-
-  /// Бүтэн дэлгэцэн харагдац дээр contain ашиглана
-  final BoxFit fit;
 
   /// Тодорхой зураг харуулах бол (галерейд), үгүй бол нүүр зураг
   final String? imageId;
@@ -364,19 +257,9 @@ class ItemThumbnail extends StatelessWidget {
             ? placeholder
             : Image.network(
                 context.read<ApiService>().imageUrl(id),
-                fit: fit,
-                // Зураг ачаалагдахад зөөлөн гарч ирнэ
-                frameBuilder: (context, child, frame, sync) => sync
-                    ? child
-                    : Stack(fit: StackFit.expand, children: [
-                        placeholder,
-                        AnimatedOpacity(
-                          opacity: frame == null ? 0 : 1,
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeOut,
-                          child: child,
-                        ),
-                      ]),
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, progress) =>
+                    progress == null ? child : placeholder,
                 errorBuilder: (_, __, ___) => placeholder,
               ),
       ),

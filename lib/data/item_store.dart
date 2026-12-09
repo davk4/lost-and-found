@@ -1,3 +1,4 @@
+
 import 'package:flutter/foundation.dart';
 
 import '../models/item.dart';
@@ -91,22 +92,6 @@ class ItemStore extends ChangeNotifier {
 
   void setStatus(ItemStatus? value) {
     _status = value;
-    notifyListeners();
-  }
-
-  /// Ямар нэг шүүлтүүр идэвхтэй эсэх
-  bool get hasFilters =>
-      _query.trim().isNotEmpty ||
-      _category != null ||
-      _status != null ||
-      _place != null;
-
-  /// Бүх шүүлтүүрийг цэвэрлэнэ
-  void clearFilters() {
-    _query = '';
-    _category = null;
-    _status = null;
-    _place = null;
     notifyListeners();
   }
 
