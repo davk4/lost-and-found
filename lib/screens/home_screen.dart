@@ -148,8 +148,8 @@ class _TopBar extends StatelessWidget {
         // Нарийн утсан дээр гарчгийг 2 мөрөнд жижгээр бичнэ
         final narrow = box.maxWidth < 520;
 
-        // ШУТИС-ийн лого (цагаан дэвсгэр дээр)
-        const logo = ShutisLogo(height: 34, shadow: false);
+        // ШУТИС-ийн лого (тунгалаг, сүүдэртэй)
+        const logo = ShutisLogo(height: 40);
 
         final title = narrow
             ? const Text(
