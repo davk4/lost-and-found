@@ -76,24 +76,73 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppTheme.orangeLight, AppTheme.orangeDark],
+                    // ШУТИС-ийн лого + "Lost & Found"
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppTheme.orange.withValues(alpha: 0.25),
+                                blurRadius: 18,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
                           ),
-                          borderRadius: BorderRadius.circular(24),
+                          child: Image.asset(
+                            'assets/images/shutis_logo.png',
+                            height: 88,
+                            semanticLabel: 'ШУТИС-ийн лого',
+                            // Лого олдохгүй бол хуучин icon-ыг харуулна
+                            errorBuilder: (_, __, ___) => Container(
+                              padding: const EdgeInsets.all(18),
+                              decoration: BoxDecoration(
+                                gradient: AppTheme.brandGradient,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: const Icon(Icons.travel_explore_rounded,
+                                  color: Colors.white, size: 40),
+                            ),
+                          ),
                         ),
-                        child: const Icon(Icons.travel_explore_rounded,
-                            color: Colors.white, size: 40),
-                      ),
+                        const SizedBox(width: 16),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('ШУТИС',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.5)),
+                            Text('Lost &\nFound',
+                                style: theme.textTheme.headlineMedium?.copyWith(
+                                    color: scheme.primary,
+                                    fontWeight: FontWeight.w900,
+                                    height: 1.05)),
+                          ],
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Гээсэн юмаа нэг дороос аваарай',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 24),
+                    Divider(
+                        color: scheme.outlineVariant.withValues(alpha: 0.5)),
+                    const SizedBox(height: 16),
                     Text(
                       _isRegister ? 'Бүртгүүлэх' : 'Нэвтрэх',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineMedium
+                      style: theme.textTheme.headlineSmall
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 6),
