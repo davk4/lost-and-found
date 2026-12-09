@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/item_card.dart';
 import '../widgets/location_picker.dart';
+import '../widgets/shutis_logo.dart';
 import 'detail_screen.dart';
 
 /// Нүүр: хайлт, шүүлтүүр, ангилал, 2-3 баганатай зарын grid
@@ -147,15 +148,8 @@ class _TopBar extends StatelessWidget {
         // Нарийн утсан дээр гарчгийг 2 мөрөнд жижгээр бичнэ
         final narrow = box.maxWidth < 520;
 
-        final logo = Container(
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Icon(Icons.travel_explore_rounded,
-              color: Colors.white, size: 22),
-        );
+        // ШУТИС-ийн лого (цагаан дэвсгэр дээр)
+        const logo = ShutisLogo(height: 34, shadow: false);
 
         final title = narrow
             ? const Text(
