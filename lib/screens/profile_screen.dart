@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../data/auth_store.dart';
 import '../data/item_store.dart';
+import '../data/theme_controller.dart';
 import '../models/item.dart';
 import '../services/api_service.dart';
 import '../utils/format.dart';
@@ -126,6 +127,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(width: 10),
                     _Stat(label: 'Шийдэгдсэн', value: resolved),
                   ],
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: Builder(builder: (context) {
+                    final themeCtrl = context.watch<ThemeController>();
+                    final dark = themeCtrl.isDark(context);
+                    return SwitchListTile(
+                      secondary: Icon(dark
+                          ? Icons.dark_mode_rounded
+                          : Icons.light_mode_rounded),
+                      title: const Text('Харанхуй горим',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      value: dark,
+                      onChanged: (v) => themeCtrl
+                          .setMode(v ? ThemeMode.dark : ThemeMode.light),
+                    );
+                  }),
                 ),
                 const SizedBox(height: 20),
                 Text('Миний зарууд',

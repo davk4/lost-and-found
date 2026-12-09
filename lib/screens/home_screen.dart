@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../data/campus_locations.dart';
 import '../data/item_store.dart';
+import '../data/theme_controller.dart';
 import '../models/item.dart';
 import '../theme.dart';
 import '../widgets/empty_state.dart';
@@ -123,6 +124,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+/// Улбар шар толгой: лого + "ШУТИС Lost & Found" + хайлт + горим солих товч
+/// бүгд нэг мөрөнд.
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.searchCtrl});
   final TextEditingController searchCtrl;
@@ -130,64 +133,80 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<ItemStore>();
+    final themeCtrl = context.watch<ThemeController>();
     final theme = Theme.of(context);
+    final dark = themeCtrl.isDark(context);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      padding: const EdgeInsets.fromLTRB(12, 10, 6, 12),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppTheme.orangeLight, AppTheme.orangeDark],
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+        gradient: AppTheme.brandGradient,
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(22)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.travel_explore_rounded,
-                    color: Colors.white),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('$campusName Lost & Found',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                            color: Colors.white, fontWeight: FontWeight.w800)),
-                    const Text('Алдсанаа ол, олсноо эзэнд нь хүргэ',
-                        style: TextStyle(color: Colors.white70, fontSize: 12)),
-                  ],
-                ),
-              ),
-            ],
+      child: LayoutBuilder(builder: (context, box) {
+        // Нарийн утсан дээр гарчгийг 2 мөрөнд жижгээр бичнэ
+        final narrow = box.maxWidth < 520;
+
+        final logo = Container(
+          padding: const EdgeInsets.all(7),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.2),
+            borderRadius: BorderRadius.circular(12),
           ),
-          const SizedBox(height: 14),
-          TextField(
+          child: const Icon(Icons.travel_explore_rounded,
+              color: Colors.white, size: 22),
+        );
+
+        final title = narrow
+            ? const Text(
+                '$campusName\nLost & Found',
+                maxLines: 2,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13,
+                  height: 1.15,
+                ),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('$campusName Lost & Found',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                          color: Colors.white, fontWeight: FontWeight.w800)),
+                  const Text('Алдсанаа ол, олсноо эзэнд нь хүргэ',
+                      style: TextStyle(color: Colors.white70, fontSize: 12)),
+                ],
+              );
+
+        final search = SizedBox(
+          height: 46,
+          child: TextField(
             controller: searchCtrl,
             onChanged: store.setQuery,
+            textInputAction: TextInputAction.search,
+            style: const TextStyle(fontSize: 14),
             decoration: InputDecoration(
-              hintText: 'Юу хайж байна вэ? (утас, түлхүүр...)',
-              prefixIcon: const Icon(Icons.search_rounded),
+              hintText:
+                  narrow ? 'Хайх...' : 'Юу хайж байна вэ? (утас, түлхүүр...)',
+              prefixIcon: const Icon(Icons.search_rounded, size: 20),
               filled: true,
               fillColor: theme.colorScheme.surface,
+              contentPadding: EdgeInsets.zero,
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide.none,
               ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: Colors.white, width: 2),
+              ),
               suffixIcon: store.query.isEmpty
                   ? null
                   : IconButton(
-                      icon: const Icon(Icons.close_rounded),
+                      tooltip: 'Цэвэрлэх',
+                      icon: const Icon(Icons.close_rounded, size: 20),
                       onPressed: () {
                         searchCtrl.clear();
                         store.setQuery('');
@@ -195,8 +214,32 @@ class _TopBar extends StatelessWidget {
                     ),
             ),
           ),
-        ],
-      ),
+        );
+
+        return Row(
+          children: [
+            logo,
+            const SizedBox(width: 8),
+            title,
+            SizedBox(width: narrow ? 10 : 20),
+            Expanded(child: search),
+            IconButton(
+              tooltip: dark ? 'Цайвар горим' : 'Харанхуй горим',
+              onPressed: () => themeCtrl.toggle(context),
+              icon: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                transitionBuilder: (child, anim) =>
+                    RotationTransition(turns: anim, child: child),
+                child: Icon(
+                  dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                  key: ValueKey(dark),
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        );
+      }),
     );
   }
 }
