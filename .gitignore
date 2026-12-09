@@ -47,8 +47,12 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Backend is kept out of this repo (frontend only)
-backend/
+# Backend build output and local settings
+backend/**/bin/
+backend/**/obj/
+backend/**/appsettings.Development.json
+*.user
+.vs/
 
 # Local secrets
 *.env

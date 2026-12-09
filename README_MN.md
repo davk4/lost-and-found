@@ -53,10 +53,16 @@ lost_and_found/
 - Database, хүснэгтүүд API анх асахад **автоматаар** үүснэ.
 
 ### 2. API асаах (.NET 10 SDK)
+JWT нууц түлхүүрийг GitHub-д хадгалдаггүй. Анх удаа өөрийн 32+ тэмдэгттэй
+түлхүүрийг user-secrets-д хадгална (appsettings.json доторх `CHANGE-ME...` утгыг
+ашиглах ёсгүй):
 ```
 cd backend/LostAndFound.Api
+dotnet user-secrets set "Jwt:Key" "ЭНД-32-ООС-ДЭЭШ-ТЭМДЭГТТЭЙ-НУУЦ-ТҮЛХҮҮР"
 dotnet run
 ```
+`dotnet run` нь Properties/launchSettings.json-оор Development горимд асдаг тул
+user-secrets автоматаар уншигдана.
 http://localhost:5000/swagger — API-г турших.
 
 ### 3. Flutter апп
